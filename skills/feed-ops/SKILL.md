@@ -13,7 +13,7 @@ description: >-
 # Simple Product Feeds — feed operations
 
 Simple Product Feeds (SPF) is a Shopify feed-management app that exposes its
-entire capability to agents: a remote MCP server (22 tools) plus a full REST
+entire capability to agents: a remote MCP server (23 tools) plus a full REST
 API. You diagnose, fix, publish, and verify product feeds in one loop —
 nothing here requires the app's UI.
 
@@ -40,8 +40,8 @@ This skill is intentionally thin. The server carries the current contract
 and updates the moment SPF deploys, so when in doubt, read:
 
 - Tool list + server instructions: arrive automatically with the MCP
-  connection (22 tools as of 2026-10; the list you receive is current).
-- **Version check**: this skill is **v1.4.2**. The live server instructions
+  connection (23 tools as of 2026-12; the list you receive is current).
+- **Version check**: this skill is **v1.5.0**. The live server instructions
   announce the CURRENT SKILL VERSION — if it is newer than this file's
   version, tell the user to run
   `/plugin marketplace update simpleproductfeeds` before relying on the
@@ -54,6 +54,12 @@ and updates the moment SPF deploys, so when in doubt, read:
 
 ## The operating loop
 
+0. **New or empty-looking store? Start with `spf_store_setup`** (no
+   arguments): what Shopify holds, which products the primary feed draws
+   from and how many active products that leaves out, the storefront
+   address, what is left to set up, and how the last product sync went. A
+   feed with 0 products is usually a product-source question, not a rule
+   problem (see "First-run setup" in `rules/workflows.md`).
 1. **Read first**: `spf_list_feeds` → `spf_feed_health` → `spf_feed_findings`
    (errors grouped by root cause, with sample rows and Shopify admin links).
    For product-shaped questions start from the **products** side instead:
