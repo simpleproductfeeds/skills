@@ -104,6 +104,42 @@ Migration special case: mapping a metafield onto `id` changes every product
 identity at once; the feed-identity guard will hold the next publish for
 merchant confirmation — expected, tell the user to confirm the notice.
 
+## First-run setup (new store, empty feed, headless store)
+
+"My feed is empty" / "set this store up" / "my product links are wrong"
+→ `spf_store_setup` (no arguments). Read three things:
+
+1. `product_source` — what the primary feed draws from, its `products`
+   count and `left_out` (active products it does not draw). The default is
+   the Online Store. A store that sells through a headless storefront or
+   another sales channel often has 0 products there: the feed is empty by
+   design, not broken.
+2. `available_sources` — every source the feed could draw from, with
+   Shopify's count for each. If only `online_store` is listed, other
+   sources are not available on this store yet; say so, do not work
+   around it with rules.
+3. `storefront.needed` — true when the feed draws products that are not on
+   the Online Store and no address is set. Product links then point at the
+   myshopify.com address, which channels reject for a store that sells on
+   its own site.
+
+Changing the source: call `spf_store_setup` with `product_source: { mode,
+sales_channel_id }` taken from `available_sources`. Without `confirm` it
+changes nothing and returns a sentence with the before/after counts. Read
+that sentence to the user; on their yes, call again with `confirm: true`.
+`refresh` in the answer says what happens next: `regenerate` (minutes) or
+`sync` (a full product sync; watch `latest_sync`).
+
+Setting the address: `spf_store_setup` with `storefront_url:
+"https://example.com"` (ask the user for the address shoppers buy on;
+`storefront.suggested` is Shopify's primary domain, offer it, do not assume
+it). Feeds regenerate so the links change. `""` clears it.
+
+Then `setup` says what is left: usually connecting a channel, which the
+merchant does in the app (Google sign-in is theirs to do). Once Google is
+connected, `POST /v1/channels/google/datafeeds` sends the feed; it never
+replaces a feed Google already fetches.
+
 ## New channel launch
 
 "What does channel X need that Google doesn't?"

@@ -7,7 +7,7 @@ verify — across Google Merchant Center, Commission Junction, and more.
 
 This repo packages two skills (domain knowledge your agent loads on demand) —
 **feed-ops** and **catalog-experiments** — and the **remote MCP server config**
-for [Simple Product Feeds](https://www.simpleproductfeeds.com) (22 tools, full
+for [Simple Product Feeds](https://www.simpleproductfeeds.com) (23 tools, full
 read + preview-first write surface, per-shop audit trail).
 
 ## Install
