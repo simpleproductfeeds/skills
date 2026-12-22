@@ -140,6 +140,64 @@ merchant does in the app (Google sign-in is theirs to do). Once Google is
 connected, `POST /v1/channels/google/datafeeds` sends the feed; it never
 replaces a feed Google already fetches.
 
+## "Send my products to Google" (or any channel)
+
+One call: `spf_send_to_channel` with `channel` (google, commission_junction,
+meta, microsoft, pinterest, tiktok, amazon). The user asking is the consent;
+do not ask "shall I?". Read `state` and act:
+
+- `sending_started` — the feed now exists at the channel. Tell the user the
+  country and language used, and that Google reviews new products over hours
+  to days.
+- `refreshing` — it was already being sent; a fresh feed is building. Poll
+  `spf_run_feed` (mode: status, the `run_id` given) until completed, then
+  call `spf_send_to_channel` again: that second call asks the channel to
+  fetch the new file. Then say: "Google has been asked to fetch the feed
+  rebuilt N minutes ago with M products."
+- `publishing` — a build was already running; same as above.
+- `sent` — done. `done` says how fresh the file is.
+- `needs_connection` — only the user can sign in or enter credentials. Give
+  them `open_url` and the `needs_you` sentence word for word; when they say
+  it is done, call again.
+- `needs_country` — ask which country and language, call again with them.
+- `needs_setup` — `next_step` names the one missing thing.
+- `manual_channel` — no direct connection to that channel. Give the user
+  `feed_url` and tell them to add it as a scheduled product feed in that
+  channel's own account.
+
+It never creates a second feed at a channel that already fetches one.
+
+## A publish is being held
+
+`spf_feed_health` returns `publishing_held` when a run changed most product
+IDs at once. That run was NOT published; the previous feed is still live.
+
+1. Read `publishing_held.sentence` to the user. Show a few
+   `sample_previous_ids` → `sample_new_ids`.
+2. Ask whether the ID change was intended (a deliberate SKU or ID-mapping
+   change) or an accident (a mapping edit, a rule on `id`, a metafield swap).
+3. Accident: undo what changed the IDs (`spf_update_mappings` /
+   `spf_apply_rule`), then `spf_run_feed`. The hold clears by itself.
+4. Intended: `spf_confirm_held_publish` with `confirm: true`. Say first that
+   channels will treat the products as new and their ad history starts over.
+
+Never try to publish around a hold with `spf_run_feed`.
+
+## Switch a feed off, on, or delete it
+
+`spf_manage_feed`. Offer `deactivate` first: it keeps everything and
+`activate` undoes it (`spf_list_feeds` with `include_inactive: true` shows
+switched-off feeds). `delete` is permanent:
+
+1. Call with `action: delete` only. Nothing changes. You get
+   `consequences`, `preview_token` and `confirm_name`.
+2. Read EVERY consequence to the user, including what is removed at the
+   channel.
+3. Ask the user to type the feed name. Do not fill it in for them.
+4. Call again with `preview_token` and `confirm_name` as they typed it.
+
+The primary feed can be neither switched off nor deleted.
+
 ## New channel launch
 
 "What does channel X need that Google doesn't?"
