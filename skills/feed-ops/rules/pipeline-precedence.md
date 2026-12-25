@@ -41,9 +41,11 @@ explains every "why does this value look like that" question — and
   `Exclude when [D]title contains Sample` ·
   `Set [G]title to NEW | + [D]title`.
 - **`[C]` marks a literal value.** A value that starts with `[C]` is taken
-  word for word (`Set [G]title to [C]Notify when price < 10`), so words
-  like "when", "and" or "or" in it are not read as a condition. Rules have
-  no "or" between conditions: write one rule per condition.
+  word for word: `Set [G]title to [C]Notify when price < 10` sets exactly
+  "Notify when price < 10" instead of being refused as an unreadable
+  condition. A marked field after "when" or "and" (`when [G]price < 10`)
+  is still read as a condition, with or without `[C]`. Rules have no "or"
+  between conditions: write one rule per condition.
 - **Some `[D]` fields are computed, not raw source columns.**
   `canonical_margin_pct` (margin % derived from cost + price) is usable in
   rule conditions and by `spf_set_margin_tiers`, even though it is not a

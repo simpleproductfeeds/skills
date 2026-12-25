@@ -358,8 +358,9 @@ one prioritized list: config fixes first, then rules, then per-product.
    evidence, not intentions. When the answer to a rule change (rules, bulk
    feed actions, margin tiers) says publishing is automatic, skip
    `spf_run_feed` for that change: the store publishes about 30 seconds
-   after the last change. Wait, then verify. Overrides, cell edits and
-   mappings still need `spf_run_feed`.
+   after the last change. Wait, then verify. An answer that does not say
+   so (overrides, cell edits and mappings today) still needs
+   `spf_run_feed`.
 5. **Everything is auditable** — writes land in the shop's audit trail;
    tell the user what you changed and how to undo it (restore / null /
    deactivate).
