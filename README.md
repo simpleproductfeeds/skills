@@ -7,7 +7,7 @@ verify — across Google Merchant Center, Commission Junction, and more.
 
 This repo packages two skills (domain knowledge your agent loads on demand) —
 **feed-ops** and **catalog-experiments** — and the **remote MCP server config**
-for [Simple Product Feeds](https://www.simpleproductfeeds.com) (26 tools, full
+for [Simple Product Feeds](https://www.simpleproductfeeds.com) (27 tools, full
 read + preview-first write surface, per-shop audit trail).
 
 ## Install
@@ -64,7 +64,10 @@ install keeps working. Update the skill itself with
 ## Safety model
 
 Reads are free; writes are guarded: rules require a preview token bound to
-the exact rule text (the agent must show you the diff first), an experiment
+the exact rule text (the agent must show you the diff first), a rule that
+would not do what it says is refused with a sentence saying what to write
+instead, a new feed is created only with the single-use token from its
+preview, an experiment
 starts only with the preview token from its design (the agent reads you the
 sentence first) and cancels only with explicit confirmation, overrides and
 cell edits are undoable, vague requests get proposals rather than changes,

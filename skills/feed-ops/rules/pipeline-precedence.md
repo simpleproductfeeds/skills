@@ -18,8 +18,10 @@ explains every "why does this value look like that" question — and
    labels) merge in.
 5. **Translations** (language feeds) and **AI categorization** (fills a
    blank google_product_category when enabled).
-6. **Merchant rules** — the feed's rule list (exclude / set / replace)
-   applies, in order. **Margin-tier custom labels ride here**: they are
+6. **Merchant rules** — the feed's rules apply in this order: every
+   Exclude rule first, by position, then the Set and Replace rules, by
+   position (`spf_list_rules` lists them exactly so). A later rule that
+   writes the same field wins. **Margin-tier custom labels ride here**: they are
    ordinary set-rules over a computed margin field, but managed as a set by
    `spf_set_margin_tiers` (not the generic rule tools).
 7. **Validation + channel rendering** — normalization (gender/category),
@@ -38,6 +40,10 @@ explains every "why does this value look like that" question — and
   (before mapping); `[G]column` reads the mapped OUTPUT row. Example DSL:
   `Exclude when [D]title contains Sample` ·
   `Set [G]title to NEW | + [D]title`.
+- **`[C]` marks a literal value.** A value that starts with `[C]` is taken
+  word for word (`Set [G]title to [C]Notify when price < 10`), so words
+  like "when", "and" or "or" in it are not read as a condition. Rules have
+  no "or" between conditions: write one rule per condition.
 - **Some `[D]` fields are computed, not raw source columns.**
   `canonical_margin_pct` (margin % derived from cost + price) is usable in
   rule conditions and by `spf_set_margin_tiers`, even though it is not a
