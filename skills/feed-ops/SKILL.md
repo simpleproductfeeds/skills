@@ -13,7 +13,7 @@ description: >-
 # Simple Product Feeds — feed operations
 
 Simple Product Feeds (SPF) is a Shopify feed-management app that exposes its
-entire capability to agents: a remote MCP server (26 tools) plus a full REST
+entire capability to agents: a remote MCP server (27 tools) plus a full REST
 API. You diagnose, fix, publish, and verify product feeds in one loop —
 nothing here requires the app's UI.
 
@@ -40,8 +40,8 @@ This skill is intentionally thin. The server carries the current contract
 and updates the moment SPF deploys, so when in doubt, read:
 
 - Tool list + server instructions: arrive automatically with the MCP
-  connection (26 tools as of 2026-12; the list you receive is current).
-- **Version check**: this skill is **v1.6.0**. The live server instructions
+  connection (27 tools as of 2026-12; the list you receive is current).
+- **Version check**: this skill is **v1.7.0**. The live server instructions
   announce the CURRENT SKILL VERSION — if it is newer than this file's
   version, tell the user to run
   `/plugin marketplace update simpleproductfeeds` before relying on the
@@ -74,9 +74,12 @@ and updates the moment SPF deploys, so when in doubt, read:
    per-channel rendered output. If a value looks wrong, the trace shows
    which step made it so.
 3. **Fix with the narrowest tool** (see `rules/workflows.md`):
-   - a pattern across many rows → a rule (`spf_preview_rule` →
+   - a pattern across many rows → a rule. Read `spf_list_rules` first (the
+     feed's rules in the order they run), then `spf_preview_rule` →
      `spf_apply_rule`; apply REQUIRES the preview token — always show the
-     user the preview diff first)
+     user the preview diff first. A rule that would not do what it says is
+     refused with one sentence saying what to write instead: relay it and
+     fix the text (see "A rule is refused" in `rules/workflows.md`)
    - typed high-value fields on specific products → `spf_set_overrides`
      (undo: `spf_restore_overrides`)
    - one-off source cells → `spf_set_cells` (null restores; `preview: true`
@@ -91,12 +94,23 @@ and updates the moment SPF deploys, so when in doubt, read:
      rule per feed that grows as ids are added — the merchant sees the same
      rule on the Rules tab.
 4. **Publish**: `spf_run_feed` (mode: regenerate), poll mode: status until
-   completed. `spf_sync_channel` pushes/notifies the channel itself.
+   completed. Exception: when the answer to a rule change carries
+   `publishing: { automatic: true, in_seconds: 30 }` (or its note says
+   "publishing in about 30 seconds"), the store publishes by itself — do
+   NOT call `spf_run_feed` for that change; wait, then verify. No such
+   field = publish yourself, as always. `spf_sync_channel` pushes/notifies
+   the channel itself, for the feeds that are at that channel.
 5. **Verify**: re-check `spf_feed_health` / `spf_debug_row`. Close the loop
    with evidence, not vibes.
 
 Every write is recorded in the shop's audit trail — the merchant can always
 see what an agent changed, with what arguments, and when.
+
+A feed's public address is the `feed_url` the tools return. Use it as
+given: newly created feeds are served at `feeds.simpleproductfeeds.com`,
+feeds that already existed keep the address they have always had, and an
+address that has been given out does not change. Never build or rewrite
+one by hand.
 
 ## Three ids — know which one you hold
 

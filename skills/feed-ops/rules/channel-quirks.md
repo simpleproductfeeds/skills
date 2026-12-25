@@ -32,10 +32,24 @@ connection state and recent sync logs; `spf_sync_channel` triggers delivery.
 - One sync at a time: if a sync is already in progress the tool refuses and
   names the in-flight sync log — poll `spf_channel_status` instead of
   retrying.
-- A channel with no feeds assigned can't sync; assign a feed in the app
+- `spf_sync_channel` acts only on the feeds that are AT the channel. A
+  feed is at a channel once it has been sent there (`spf_send_to_channel`)
+  or assigned in the app; a newly created feed, a duplicate included, is
+  at none. With no feed at the channel the tool refuses ("No feeds
+  assigned to this channel. Add a feed before syncing."): send the feed
   first.
 - Sync logs carry status (pending/success/failed), row counts, and error
   details — quote them rather than guessing at delivery state.
+
+## Feed address
+
+- Every feed has one public address, the `feed_url` the tools return.
+  Newly created feeds are served at `feeds.simpleproductfeeds.com`;
+  feeds that already existed keep their earlier address
+  (`gmcfeed.s3.amazonaws.com/…`). Both kinds are permanent: an address
+  that has been given to a channel does not change, so never tell a
+  merchant to re-enter one, and never construct or "modernise" an address
+  yourself. Quote `feed_url`.
 
 ## Feed variants
 
